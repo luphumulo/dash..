@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlanIt Profile | Your Smart Content Planner</title>
+
+  <!-- Meta for SEO & Social Sharing -->
+  <meta name="description" content="Manage your personal or business profile, track goals, and plan your content with PlanIt.">
+  <meta property="og:title" content="PlanIt Profile Dashboard">
+  <meta property="og:description" content="Your smart planner for creators and businesses.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/1828/1828817.png">
+
+  <!-- Fonts & Styles -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="profil.css">
+</head>
+
+<body>
+    <a href="index.html" class="back-arrow">⬅️ Back</a>
+  <!-- Profile Section -->
+  <section id="profile" class="page">
+    <h1>Profile</h1>
+
+    <div class="profile-container">
+
+      <!-- Account Type -->
+      <div class="account-type">
+        <button id="individualBtn" class="active">👤 Individual</button>
+        <button id="businessBtn">🏢 Business</button>
+      </div>
+
+      <!-- Profile Picture -->
+      <div class="profile-pic-section">
+        <img id="profilePic" src="https://via.placeholder.com/100" alt="Profile Picture">
+        <input type="file" id="uploadPic" accept="image/*">
+      </div>
+
+      <!-- Shared Fields -->
+      <input type="text" id="displayName" placeholder="Full Name / Business Name">
+      <textarea id="bio" placeholder="About you or your business..."></textarea>
+
+      <!-- Individual Fields -->
+      <div id="individualFields">
+        <input type="text" id="profession" placeholder="Profession or Role">
+        <input type="text" id="socialInsta" placeholder="Instagram Link">
+        <input type="text" id="socialYouTube" placeholder="YouTube Link">
+        <input type="text" id="socialLinkedIn" placeholder="LinkedIn Link">
+      </div>
+
+      <!-- Business Fields -->
+      <div id="businessFields" style="display:none;">
+        <input type="text" id="industry" placeholder="Industry (e.g., Marketing, Tech)">
+        <input type="text" id="website" placeholder="Business Website">
+        <input type="text" id="socialTwitter" placeholder="Twitter / X Link">
+        <input type="text" id="socialFacebook" placeholder="Facebook Page Link">
+      </div>
+
+      <button id="saveProfile">💾 Save Profile</button>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>User Analytics Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ===== BASE ===== */
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Poppins',sans-serif; display:flex; min-height:100vh; background:linear-gradient(135deg,#1e272e,#2f3640); color:#fff; overflow:hidden; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width:230px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    display:flex; flex-direction:column;
+    padding:30px 20px;
+    transition: transform 0.3s ease;
+  }
+  .sidebar h2 { margin-bottom:40px; text-align:center; font-weight:600; color:#00a8ff; }
+  .sidebar ul { list-style:none; padding:0; }
+  .sidebar ul li {
+    padding:12px 16px; margin-bottom:10px; border-radius:10px; cursor:pointer;
+    transition: all 0.3s ease; font-weight:500; background: rgba(255,255,255,0.05);
+  }
+  .sidebar ul li:hover { background: linear-gradient(90deg,#00a8ff,#00eaff); transform: translateX(4px); }
+  .sidebar ul li.active { background: linear-gradient(90deg,#00a8ff,#0097e6); color:#fff; box-shadow:0 0 10px #00a8ff; }
+  .sidebar ul li a { color:inherit; text-decoration:none; display:block; }
+
+  /* Hamburger */
+  .hamburger { display:none; position:fixed; top:15px; left:15px; cursor:pointer; z-index:1000; flex-direction:column; gap:5px; }
+  .hamburger div { width:25px; height:3px; background:#00a8ff; }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    flex:1; padding:30px; overflow-y:auto;
+    background:linear-gradient(135deg,#192a56,#273c75);
+  }
+  h1 { color:#00a8ff; margin-bottom:20px; text-align:center; font-weight:600; font-size:2rem; }
+
+  .user-switcher { display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:30px; flex-wrap:wrap; }
+  .user-switcher label { font-weight:500; color:#dcdde1; }
+  .user-switcher select {
+    padding:8px 12px; border-radius:8px; background: rgba(255,255,255,0.15); color:#fff; border:none; outline:none; font-size:0.95rem; cursor:pointer;
+  }
+
+  .analytics-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+    gap:25px; width:100%; max-width:1200px; margin:0 auto;
+  }
+
+  .chart-box {
+    background: rgba(255,255,255,0.08); padding:20px; border-radius:15px; backdrop-filter: blur(10px);
+    box-shadow:0 4px 20px rgba(0,0,0,0.3); height:350px; display:flex; flex-direction:column; justify-content:center;
+  }
+  .chart-box h2 { color:#f5f6fa; margin-bottom:10px; text-align:center; font-size:1.1rem; font-weight:500; }
+  canvas { width:100% !important; height:260px !important; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:8px; }
+  ::-webkit-scrollbar-thumb { background:#00a8ff; border-radius:10px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:768px){
+    body { flex-direction:column; }
+    .sidebar { position:fixed; top:0; left:0; height:100%; transform:translateX(-100%); z-index:999; }
+    .sidebar.show { transform:translateX(0); }
+    .hamburger { display:flex; }
+    .main { padding-top:60px; }
+  }
+</style>
+</head>
+
+<body>
+  <!-- Hamburger -->
+  <div class="hamburger" id="hamburger">
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+
+  <!-- ===== SIDEBAR ===== -->
+  <div class="sidebar" id="sidebar">
+    <h2>Dashboard</h2>
+    <ul>
+      <li><a href="index.html">Calendar</a></li>
+      <li><a href="profil.html">Profile</a></li>
+      <li><a href="chat.html">Chat</a></li>
+      <li class="active"><a href="track.html">Analytics</a></li>
+    </ul>
+  </div>
+
+  <!-- ===== MAIN AREA ===== -->
+  <div class="main">
+    <h1>User's Weekly Social Media Insights</h1>
+
+    <div class="user-switcher">
+      <label for="userSelect">Select User:</label>
+      <select id="userSelect">
+        <option value="user123">Alice</option>
+        <option value="user456">Bob</option>
+      </select>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="chart-box">
+        <h2>YouTube</h2>
+        <canvas id="youtubeChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h2>Instagram</h2>
+        <canvas id="instagramChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h2>TikTok</h2>
+        <canvas id="tiktokChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h2>Twitter</h2>
+        <canvas id="twitterChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const users = {
+    "user123": {
+      username:"Alice",
+      youtube:{ views:[1100,1500,1900,2500,2100,2800,3000], likes:[200,250,270,300,350,400,420], comments:[50,55,60,70,65,80,85], clicks:[400,420,440,460,480,500,520] },
+      instagram:{ views:[800,900,1200,1400,1600,1700,1900], likes:[250,280,320,360,400,420,450], comments:[35,40,42,45,50,52,55], clicks:[200,210,220,240,260,280,300] },
+      tiktok:{ views:[900,1200,1500,1800,2000,2300,2500], likes:[200,250,270,300,350,400,420], comments:[30,40,45,50,55,60,65], clicks:[180,200,220,240,260,280,300] },
+      twitter:{ views:[400,600,800,900,1000,1200,1300], likes:[70,90,100,120,140,160,170], comments:[20,25,30,35,40,45,50], clicks:[100,110,120,140,160,180,200] }
+    },
+    "user456": {
+      username:"Bob",
+      youtube:{ views:[2000,2200,2300,2500,2700,2800,3000], likes:[300,310,320,350,370,390,420], comments:[80,85,90,95,100,110,120], clicks:[600,620,640,660,680,700,720] },
+      instagram:{ views:[900,1100,1300,1500,1700,1800,2000], likes:[280,300,320,340,360,380,400], comments:[30,35,40,45,50,55,60], clicks:[150,170,190,210,230,250,270] },
+      tiktok:{ views:[800,1000,1200,1400,1600,1800,2000], likes:[250,260,270,290,310,330,350], comments:[25,30,35,40,45,50,55], clicks:[120,140,160,180,200,220,240] },
+      twitter:{ views:[500,600,700,800,900,1000,1100], likes:[90,100,110,120,130,140,150], comments:[15,20,25,30,35,40,45], clicks:[80,90,100,110,120,130,140] }
+    }
+  };
+
+  const weekLabels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let currentUserId = "user123";
+  let currentUser = users[currentUserId];
+
+  function createUserCharts(user) {
+    document.querySelector("h1").textContent = `${user.username}'s Weekly Social Media Insights`;
+    createChart(document.getElementById('youtubeChart'), user.youtube, '#ff0000');
+    createChart(document.getElementById('instagramChart'), user.instagram, '#e1306c');
+    createChart(document.getElementById('tiktokChart'), user.tiktok, '#000000');
+    createChart(document.getElementById('twitterChart'), user.twitter, '#1da1f2');
+  }
+
+  function createChart(ctx, data, color) {
+    if (Chart.getChart(ctx)) Chart.getChart(ctx).destroy();
+    new Chart(ctx, {
+      type:'line',
+      data:{ labels:weekLabels, datasets:[
+        { label:'Views', data:data.views, borderColor:color, borderWidth:2, fill:false },
+        { label:'Likes', data:data.likes, borderColor:'#2ed573', borderWidth:2, fill:false },
+        { label:'Comments', data:data.comments, borderColor:'#ffa502', borderWidth:2, fill:false },
+        { label:'Clicks', data:data.clicks, borderColor:'#00a8ff', borderWidth:2, fill:false }
+      ] },
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ labels:{ color:'#fff' } } },
+        scales:{ x:{ ticks:{ color:'#fff' }, grid:{ color:'rgba(255,255,255,0.1)' } },
+                 y:{ ticks:{ color:'#fff' }, grid:{ color:'rgba(255,255,255,0.1)' } } }
+      }
+    });
+  }
+
+  document.getElementById('userSelect').addEventListener('change',(e)=>{
+    currentUserId = e.target.value;
+    currentUser = users[currentUserId];
+    createUserCharts(currentUser);
+  });
+
+  // Hamburger toggle
+  const hamburger = document.getElementById('hamburger');
+  const sidebar = document.getElementById('sidebar');
+  hamburger.addEventListener('click',()=>{ sidebar.classList.toggle('show'); });
+
+  window.addEventListener('DOMContentLoaded',()=> createUserCharts(currentUser));
+</script>
+</body>

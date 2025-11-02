@@ -1,0 +1,203 @@
+/* ===== PROFILE PAGE ===== */
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #0b132b, #1c2541, #3a506b);
+  color: #fff;
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+/* === Outer Box Container === */
+.page {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(25px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+  border-radius: 20px; /* <— Main box corner roundness */
+  padding: 40px 30px;
+  width: 420px;
+  animation: fadeInUp 0.8s ease;
+}
+
+/* === Title === */
+.page h1 {
+  text-align: center;
+  font-size: 1.8rem;
+  color: #00a8ff;
+  letter-spacing: 1px;
+  margin-bottom: 25px;
+  text-shadow: 0 0 10px rgba(0, 168, 255, 0.3);
+}
+
+/* === Profile Container (inner section) === */
+.profile-container {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(15px);
+  border-radius: 16px; /* <— smoother corners for the inside box */
+  padding: 25px;
+}
+
+/* === Account Type Buttons === */
+.account-type {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.account-type button {
+  flex: 1;
+  margin: 0 6px;
+  padding: 10px 0;
+  border: none;
+  border-radius: 10px; /* <— smaller roundness */
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.account-type button.active {
+  background: linear-gradient(90deg, #00a8ff, #00eaff);
+  box-shadow: 0 0 12px #00a8ff;
+  color: #fff;
+}
+
+.account-type button:hover {
+  transform: scale(1.05);
+  background: linear-gradient(90deg, #0097e6, #00a8ff);
+}
+
+/* === Profile Picture === */
+.profile-pic-section {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#profilePic {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 3px solid #00a8ff;
+  object-fit: cover;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+#profilePic:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(0, 168, 255, 0.5);
+}
+
+#uploadPic {
+  display: block;
+  margin: 10px auto 0;
+  color: #ccc;
+  font-size: 0.9rem;
+}
+
+/* === Inputs & Textareas === */
+input, textarea {
+  width: 100%;
+  border: none;
+  border-radius: 10px; /* <— smaller radius for inputs */
+  padding: 12px;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  outline: none;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+input:focus, textarea:focus {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 10px rgba(0, 168, 255, 0.4);
+}
+
+textarea {
+  resize: none;
+  height: 80px;
+}
+
+input::placeholder, textarea::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* === Save Button === */
+#saveProfile {
+  background: linear-gradient(90deg, #00a8ff, #0097e6);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  padding: 12px;
+  cursor: pointer;
+  width: 100%;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+}
+
+#saveProfile:hover {
+  background: linear-gradient(90deg, #00eaff, #00a8ff);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 20px rgba(0, 168, 255, 0.5);
+}
+
+/* === Animation === */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === Responsive Design === */
+@media (max-width: 450px) {
+  .page {
+    width: 90%;
+    padding: 30px 20px;
+  }
+  .account-type button {
+    font-size: 0.85rem;
+  }
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+ul li {
+  padding: 10px 15px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+/* === Back Arrow Button === */
+.back-arrow {
+  position: absolute;
+  top: 25px;
+  left: 25px;
+  text-decoration: none;
+  font-size: 1.2rem;
+  color: #00a8ff;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px 14px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 10px rgba(0, 168, 255, 0.4);
+  transition: all 0.3s ease;
+}
+
+.back-arrow:hover {
+  background: linear-gradient(90deg, #00a8ff, #00eaff);
+  color: #fff;
+  transform: translateX(-3px) scale(1.05);
+  box-shadow: 0 0 15px rgba(0, 168, 255, 0.6);
+}

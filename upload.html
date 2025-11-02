@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e272e, #2f3640);
+    color: #fff;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 250px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 20px;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+  }
+
+  .sidebar h2 { color: #00a8ff; text-align: center; font-size: 1.5rem; }
+  .sidebar a {
+    color: #fff;
+    text-decoration: none;
+    padding: 10px;
+    border-radius: 8px;
+    transition: 0.2s;
+  }
+  .sidebar a:hover { background: rgba(255,255,255,0.1); }
+
+  /* Main content */
+  .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+  h1 { color: #00a8ff; text-align: center; font-weight: 600; margin-bottom: 20px; }
+
+  .upload-box {
+    background: rgba(255,255,255,0.08);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .upload-box input[type="file"] { display: none; }
+  .upload-box label {
+    padding: 10px 20px;
+    background: #00a8ff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.2s;
+  }
+  .upload-box label:hover { background: #0097e6; }
+
+  .upload-box button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2ed573;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.2s;
+  }
+  .upload-box button:hover { background: #28a745; }
+
+  .upload-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .upload-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: rgba(255,255,255,0.08);
+    padding: 10px;
+    border-radius: 10px;
+    backdrop-filter: blur(5px);
+  }
+
+  .upload-item img, .upload-item video {
+    width: 100px; height: 70px; object-fit: cover; border-radius: 8px;
+  }
+
+  .upload-item .filename { flex: 1; }
+  .status {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: 500;
+    text-transform: capitalize;
+  }
+  .status.pending { background: #ffa502; color: #1e272e; }
+  .status.review { background: #00a8ff; color: #fff; }
+  .status.approved { background: #2ed573; color: #fff; }
+
+  @media(max-width:768px){
+    body { flex-direction: column; }
+    .sidebar { width: 100%; flex-direction: row; overflow-x: auto; }
+    .sidebar a { white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>Dashboard</h2>
+  <a href="index.html">Home</a>
+  <a href="upload.html">Upload Center</a>
+  <a href="track.html">Analytics</a>
+</div>
+
+<div class="main-content">
+  <h1>Upload Center</h1>
+
+  <div class="upload-box">
+    <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+    <label for="fileInput">Choose Files</label>
+    <button id="uploadBtn">Upload</button>
+  </div>
+
+  <h2>Uploaded Files</h2>
+  <div class="upload-list" id="uploadList"></div>
+</div>
+
+<script>
+  const uploadBtn = document.getElementById('uploadBtn');
+  const fileInput = document.getElementById('fileInput');
+  const uploadList = document.getElementById('uploadList');
+
+  document.addEventListener('DOMContentLoaded', loadUploads);
+
+  function capitalize(str){ return str.charAt(0).toUpperCase() + str.slice(1); }
+
+  function displayUpload(fileData){
+    const item = document.createElement('div'); item.classList.add('upload-item');
+    const preview = document.createElement(fileData.type.startsWith('video') ? 'video' : 'img');
+    preview.src = fileData.url;
+    if(fileData.type.startsWith('video')) preview.controls = true;
+
+    const filename = document.createElement('div'); filename.classList.add('filename'); filename.textContent = fileData.name;
+    const status = document.createElement('div'); status.classList.add('status', fileData.status); status.textContent = capitalize(fileData.status);
+
+    item.append(preview, filename, status); uploadList.appendChild(item);
+  }
+
+  function loadUploads(){
+    const stored = JSON.parse(localStorage.getItem('uploads')) || [];
+    stored.forEach(displayUpload);
+  }
+
+  uploadBtn.addEventListener('click', ()=>{
+    const files = Array.from(fileInput.files);
+    if(!files.length) return alert("Please choose at least one file!");
+
+    const stored = JSON.parse(localStorage.getItem('uploads')) || [];
+
+    files.forEach(file=>{
+      const fileData = {
+        name: file.name,
+        type: file.type,
+        url: URL.createObjectURL(file),
+        status: 'pending'
+      };
+      displayUpload(fileData);
+      stored.push(fileData);
+      localStorage.setItem('uploads', JSON.stringify(stored));
+
+      setTimeout(()=>{ fileData.status='review'; localStorage.setItem('uploads', JSON.stringify(stored)); updateStatus(fileData.name,'review'); }, 2000);
+      setTimeout(()=>{ fileData.status='approved'; localStorage.setItem('uploads', JSON.stringify(stored)); updateStatus(fileData.name,'approved'); }, 5000);
+    });
+
+    fileInput.value = "";
+  });
+
+  function updateStatus(fileName,newStatus){
+    document.querySelectorAll('.upload-item').forEach(item=>{
+      const nameEl = item.querySelector('.filename');
+      const statusEl = item.querySelector('.status');
+      if(nameEl.textContent===fileName){ statusEl.className=`status ${newStatus}`; statusEl.textContent=capitalize(newStatus); }
+    });
+  }
+</script>
+
+</body>
+</html>
